@@ -1,0 +1,9 @@
+{
+  "name": "stillness-chilling",
+  "version": "1.0.0",
+  "private": true,
+  "description": "STILLNESS® 静域 — Progressive Luxury-to-Psychological-Horror Interactive Website",
+  "scripts": {
+    "dev": "npx serve -l 4173 ."
+  }
+}

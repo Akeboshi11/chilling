@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STILLNESS® 静域 — 重塑夜晚的边界</title>
+  <meta name="description" content="STILLNESS One 第三代居家神经深眠与毫米波微动感知系统，为卧室构筑绝对安静的夜晚边界。" />
+
+  <!-- Editorial serif & crisp Chinese typography with clean local fallbacks -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@300;400;500&family=Noto+Serif+SC:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body data-stage="0">
+
+  <!-- Atmospheric Canvas & Overlay Stack -->
+  <canvas id="grain-canvas" aria-hidden="true"></canvas>
+  <div id="vignette-overlay" aria-hidden="true"></div>
+  <div id="flashlight-overlay" aria-hidden="true"></div>
+
+  <!-- Full-Screen Jumpscare Layer -->
+  <div id="jumpscare-overlay" role="presentation" aria-hidden="true">
+    <img id="jumpscare-img-main" class="jumpscare-layer" src="assets/jumpscare-face.jpg" alt="" />
+    <img id="jumpscare-img-red" class="jumpscare-layer" src="assets/jumpscare-face.jpg" alt="" />
+    <img id="jumpscare-img-cyan" class="jumpscare-layer" src="assets/jumpscare-face.jpg" alt="" />
+    <div id="jumpscare-flash"></div>
+  </div>
+
+  <!-- VHS / CCTV Signal Loss Layer -->
+  <div id="signal-loss-overlay" role="status" aria-live="assertive">
+    <div class="signal-box">
+      <h3>NO SIGNAL · 信号中断</h3>
+      <p id="signal-subtext">CH-04 BEDROOM DOORWAY // CONNECTION LOST</p>
+    </div>
+  </div>
+
+  <!-- Calm Chilling Aftermath / Replay Modal -->
+  <div id="aftermath-overlay" role="dialog" aria-modal="true" aria-labelledby="aftermath-title">
+    <div class="aftermath-card">
+      <div class="eyebrow">STILLNESS® · 夜间记录归档</div>
+      <h2 id="aftermath-title">晚安。现在可以回头看看门有没有锁好。</h2>
+      <p>
+        刚才的异常连接已由系统自动静默处理。STILLNESS One 仍在后台保持低功耗倾听——只要您愿意，我们随时可以回到那个阳光明亮的早晨。
+      </p>
+      <div class="aftermath-stats">
+        <div class="aftermath-stat">
+          <span>监测时长</span>
+          <strong id="aftermath-duration">01:18</strong>
+        </div>
+        <div class="aftermath-stat">
+          <span>交互深度</span>
+          <strong id="aftermath-interactions">7 次深度触发</strong>
+        </div>
+        <div class="aftermath-stat">
+          <span>当地中断时间</span>
+          <strong id="aftermath-clock">03:17:04</strong>
+        </div>
+      </div>
+      <div class="btn-row" style="margin-top: 0;">
+        <button id="btn-reset-site" class="btn-primary" type="button">恢复明亮首页 · 重新体验</button>
+        <button id="btn-stay-dark" class="btn-ghost" type="button">留在暗处 · 继续探索</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky Editorial Navigation -->
+  <header class="site-header">
+    <div class="brand">
+      <span class="brand-mark">STILLNESS®</span>
+      <span id="brand-sub" class="brand-sub">静域深眠实验室</span>
+    </div>
+
+    <nav class="nav-links" aria-label="主导航">
+      <a href="#hardware">感知硬件</a>
+      <a href="#soundscapes">夜间声景</a>
+      <a href="#diagnostic">睡眠诊断</a>
+      <a href="#nightvision">无红曝夜视</a>
+      <a href="#archive">住户档案</a>
+    </nav>
+
+    <div class="header-controls">
+      <div class="status-pill" id="header-status-pill">
+        <span class="status-dot"></span>
+        <span id="header-status-text">环境静谧 · 18 dB</span>
+      </div>
+      <button id="btn-audio-toggle" class="ctrl-btn" type="button" aria-pressed="false">
+        <span id="audio-icon">♪</span>
+        <span id="audio-label">开启声景</span>
+      </button>
+      <button id="btn-gentle-toggle" class="ctrl-btn subtle" type="button" title="切换减弱突脸模式" aria-pressed="false">
+        完整惊吓
+      </button>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ====================================================================
+         HERO: Sunlit Architectural Sanctuary (Mutates on scroll-back!)
+         ==================================================================== -->
+    <section class="section hero" id="top">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow" id="hero-eyebrow">STILLNESS ONE · 第三代居家深眠系统</div>
+          <h1 class="display-title glitch-text" id="hero-title">
+            每一晚，都有人<br />静静倾听你的呼吸。
+          </h1>
+          <p class="lead" id="hero-lead">
+            由哥本哈根声学实验室与苏黎世微动感知团队联合打造。STILLNESS One 静置床畔，以 60GHz 毫米波与自适应白噪音，为你隔绝凌晨三点的一切杂音与不安。
+          </p>
+
+          <div class="btn-row">
+            <button id="btn-hero-audio" class="btn-primary" type="button">
+              开启沉浸声景体验（建议佩戴耳机）
+            </button>
+            <a href="#hardware" class="btn-ghost" id="btn-hero-explore">
+              探索静音科技 ↓
+            </a>
+          </div>
+
+          <p class="hidden-whisper" style="margin-top: 22px;" id="hero-whisper">
+            ……它刚才在屏幕亮起之前，就已经站在门后了。
+          </p>
+
+          <div class="hero-metrics">
+            <div>
+              <div class="metric-val" id="metric-1">0.08 mm</div>
+              <div class="metric-label" id="metric-1-label">呼吸微动捕捉精度</div>
+            </div>
+            <div>
+              <div class="metric-val" id="metric-2">432 Hz</div>
+              <div class="metric-label" id="metric-2-label">定制深眠声场调谐</div>
+            </div>
+            <div>
+              <div class="metric-val" id="metric-3">0.001 Lux</div>
+              <div class="metric-label" id="metric-3-label">全暗环境无感守望</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <img id="hero-img-day" src="assets/hero-day.jpg" alt="清晨阳光洒落的极简卧室与床头静域深眠仪" />
+          <img id="hero-img-night" src="assets/hero-night.jpg" alt="凌晨三点的幽暗卧室与半掩门缝" />
+          <div class="hero-led" aria-hidden="true"></div>
+          <div class="hero-caption">
+            <span id="hero-cap-left">STILLNESS ONE · SUITE 01</span>
+            <span id="hero-cap-right">07:15 AM · 静谧模式</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 1: Hardware & Live Biometric Oscilloscope (Lure #1)
+         ==================================================================== -->
+    <section class="section" id="hardware">
+      <div class="container split-grid">
+        <div class="product-frame">
+          <img src="assets/device-product.jpg" alt="STILLNESS One 火山岩与拉丝钛合金床头深眠仪" />
+          <div class="lens-glint" aria-hidden="true"></div>
+        </div>
+
+        <div>
+          <div class="eyebrow">01 / BIOMETRIC ACOUSTICS</div>
+          <h2 class="section-title glitch-text" id="hw-title">
+            无接触感知每一次起伏，连房间角落的空气流动也清晰可辨。
+          </h2>
+          <p class="lead" id="hw-lead">
+            无需佩戴任何手环。火山岩哑光球体内置高灵敏阵列，在你入睡后自动追踪主卧呼吸节律，并在检测到异常声源时自动平衡声场。
+          </p>
+
+          <!-- Interactive Biometric Oscilloscope -->
+          <div class="oscilloscope-card">
+            <div class="osc-header">
+              <span id="osc-status">实时监测 · 目标 #1（主卧床铺 · 14 次/分）</span>
+              <span class="osc-alert" id="osc-alert">检测到第二呼吸源 · 门缝 1.2m</span>
+            </div>
+            <div class="wave-wrap">
+              <canvas id="breath-canvas" aria-label="实时房间呼吸波形监测"></canvas>
+            </div>
+            <div class="slider-control">
+              <div class="slider-label-row">
+                <label for="sensitivity-slider">拖动体验：毫米波房间微动灵敏度</label>
+                <span id="sensitivity-val" style="font-family: var(--font-mono);">28%</span>
+              </div>
+              <input
+                id="sensitivity-slider"
+                class="luxury-range"
+                type="range"
+                min="10"
+                max="100"
+                value="28"
+              />
+              <div class="osc-note" id="osc-note">
+                提示：将灵敏度调高至 60% 以上，可感知卧室门外的细微气流波动。
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 2: Night Soundscape Previewer (Lure #2 — Spatial Knocks & Breath)
+         ==================================================================== -->
+    <section class="section" id="soundscapes">
+      <div class="container">
+        <div class="section-header-row">
+          <div>
+            <div class="eyebrow">02 / NIGHT SOUNDSCAPES</div>
+            <h2 class="section-title glitch-text" id="sound-sec-title">四套大师级自然声景，点击试听。</h2>
+            <p class="lead">
+              每一段音频均采用双耳空间声学采集。请依次点击下方声景卡片，感受声音如何包裹整个卧室。
+            </p>
+          </div>
+          <p class="hidden-whisper">……别点第四个。房间里本来就没有声音。</p>
+        </div>
+
+        <div class="sound-grid">
+          <button class="sound-card" data-sound="rain" type="button">
+            <div>
+              <div class="sound-idx">PRESET 01</div>
+              <h3 class="sound-title">林间微雨</h3>
+              <p class="sound-desc">京都苔寺清晨的细密雨丝，柔和掩蔽低频城市噪声。</p>
+            </div>
+            <div>
+              <div class="sound-bars" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+              <div class="sound-footer"><span>432 Hz · 舒缓</span><span class="play-state">点击试听</span></div>
+            </div>
+          </button>
+
+          <button class="sound-card" data-sound="ocean" type="button">
+            <div>
+              <div class="sound-idx">PRESET 02</div>
+              <h3 class="sound-title">极地潮汐</h3>
+              <p class="sound-desc">挪威峡湾深夜的缓慢浪涌，引导副交感神经进入深眠。</p>
+            </div>
+            <div>
+              <div class="sound-bars" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+              <div class="sound-footer"><span>280 Hz · 沉静</span><span class="play-state">点击试听</span></div>
+            </div>
+          </button>
+
+          <button class="sound-card" data-sound="hearth" type="button" id="card-hearth">
+            <div>
+              <div class="sound-idx" id="hearth-idx">PRESET 03</div>
+              <h3 class="sound-title" id="hearth-title">木屋壁炉</h3>
+              <p class="sound-desc" id="hearth-desc">干燥松木燃烧的微弱噼啪声，营造温暖安心的居家包围感。</p>
+            </div>
+            <div>
+              <div class="sound-bars" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+              <div class="sound-footer"><span id="hearth-meta">空间采集 · 室内</span><span class="play-state">点击试听</span></div>
+            </div>
+          </button>
+
+          <button class="sound-card" data-sound="silence" type="button" id="card-silence">
+            <div>
+              <div class="sound-idx" id="silence-idx">PRESET 04</div>
+              <h3 class="sound-title" id="silence-title">绝对静默</h3>
+              <p class="sound-desc" id="silence-desc">反向相位抵消全部环境底噪，让你独自置身真空般的宁静。</p>
+            </div>
+            <div>
+              <div class="sound-bars" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+              <div class="sound-footer"><span id="silence-meta">ANC 深度隔绝</span><span class="play-state">点击试听</span></div>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 3: 30-Second Sleep Assessment Funnel (Lure #3 — Live Telemetry)
+         ==================================================================== -->
+    <section class="section" id="diagnostic">
+      <div class="container">
+        <div class="quiz-shell">
+          <div class="quiz-progress">
+            <span id="quiz-step-label">居家深眠评估 · 01 / 03</span>
+            <div class="quiz-dots" id="quiz-dots">
+              <span class="active"></span>
+              <span></span>
+              <span></span>
+            </div>
+          </div>
+
+          <div id="quiz-body">
+            <h2 class="quiz-question" id="quiz-question">您通常在几点熄灯准备入睡？</h2>
+            <div class="quiz-options" id="quiz-options">
+              <!-- Populated dynamically by js/main.js -->
+            </div>
+          </div>
+
+          <div class="quiz-report" id="quiz-report">
+            <div class="eyebrow" style="margin-bottom: 10px;">实时环境诊断报告 · 已锁定当前终端</div>
+            <h3 class="section-title" style="font-size: 1.55rem; margin-bottom: 8px;" id="report-headline">
+              您当前的房间环境并不处于“独自状态”。
+            </h3>
+            <div class="telemetry-grid">
+              <div class="telemetry-box">
+                <div class="k">当前当地时间</div>
+                <div class="v" id="tel-clock">--:--:--</div>
+              </div>
+              <div class="telemetry-box">
+                <div class="k">已监听停留时长</div>
+                <div class="v" id="tel-elapsed">00:00</div>
+              </div>
+              <div class="telemetry-box">
+                <div class="k">门隙可见度推演</div>
+                <div class="v" id="tel-door" style="color: #d9534f;">未锁闭 · 18%</div>
+              </div>
+            </div>
+            <div class="report-verdict" id="report-verdict">
+              分析完成：请保持面向屏幕，不要突然回头。我们已为您调取了卧室门廊的 940nm 无红曝夜视对比画面，请向下滑动核实门口是否空无一人。
+            </div>
+            <div class="btn-row" style="margin-top: 22px;">
+              <a href="#nightvision" class="btn-primary" id="btn-go-nv">立即核实门廊夜视画面 ↓</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 4: Day vs. Night-Vision Slider Trap (MICRO-JUMPSCARE #1)
+         ==================================================================== -->
+    <section class="section" id="nightvision">
+      <div class="container">
+        <div class="section-header-row">
+          <div>
+            <div class="eyebrow">04 / 940NM INFRARED OPTICS</div>
+            <h2 class="section-title glitch-text" id="nv-title">
+              全暗环境下的门廊光学对比。
+            </h2>
+            <p class="lead" id="nv-lead">
+              STILLNESS One 配备无红曝隐形红外光学模块。向右拖动下方对比滑块，查看完全关灯后卧室门外的真实暗光成像。
+            </p>
+          </div>
+          <p class="hidden-whisper">不要把它拖到最右边。门缝里站着东西。</p>
+        </div>
+
+        <div class="compare-stage" id="compare-stage" role="slider" aria-label="昼夜红外对比滑块" aria-valuemin="0" aria-valuemax="100" aria-valuenow="22" tabindex="0">
+          <!-- Night vision entity layer underneath -->
+          <div class="compare-layer">
+            <img id="compare-night-img" src="assets/compare-night-entity.jpg" alt="940nm 红外夜视画面下的幽暗门廊" />
+          </div>
+
+          <!-- IR HUD overlay -->
+          <div class="ir-hud">
+            <div class="ir-hud-top">
+              <div class="ir-badge"><span class="ir-rec-dot"></span><span>IR-940nm · CAM-01 BEDROOM DOOR</span></div>
+              <div class="ir-badge" id="ir-clock">03:17:04.22</div>
+            </div>
+
+            <div class="ir-target-box" id="ir-target-box">
+              <div class="ir-target-label" id="ir-target-label">人形轮廓 · 置信度 98.4% · 1.9m</div>
+            </div>
+
+            <div class="ir-hud-bottom">
+              <span id="ir-status-left">ISO 12800 · 0.001 LUX</span>
+              <span id="ir-status-right">DOOR STATE: AJAR</span>
+            </div>
+          </div>
+
+          <!-- Daylight layer clipped from left -->
+          <div class="compare-layer" id="compare-day-layer">
+            <img src="assets/compare-day.jpg" alt="白天自然光下的整洁卧室与房门" />
+          </div>
+
+          <!-- Divider handle -->
+          <div class="compare-divider" id="compare-divider">
+            <div class="compare-knob">◂▸</div>
+          </div>
+        </div>
+
+        <div class="compare-hint">
+          <span id="compare-hint-text">← 按住画面左右拖动，仔细检查暗处门缝细节 →</span>
+          <span style="font-family: var(--font-mono); font-size: 0.74rem;" id="compare-pct">夜视揭露进度：22%</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 5: Case #407 Resident Archive & Flashlight Darkness Trigger
+         ==================================================================== -->
+    <section class="section" id="archive">
+      <div class="container">
+        <div class="section-header-row">
+          <div>
+            <div class="eyebrow">05 / RESIDENT ARCHIVE · CASE #407</div>
+            <h2 class="section-title glitch-text" id="archive-title">真实住户睡眠档案 · 407 号房间</h2>
+            <p class="lead" id="archive-lead">
+              点击下方整夜睡眠阶段节点，回放 STILLNESS One 在 11 月 14 日凌晨记录的完整环境日志。
+            </p>
+          </div>
+          <p class="hidden-whisper">把灯关掉以后，你才能看见页面边缘写着什么。</p>
+        </div>
+
+        <div class="archive-grid">
+          <article class="resident-card" id="resident-card">
+            <div class="portrait-wrap">
+              <img id="portrait-clean" src="assets/testimonial-portrait.jpg" alt="407号住户林女士清晨采访肖像" />
+              <img id="portrait-corrupt" src="assets/testimonial-portrait-corrupt.jpg" alt="407号房间深夜闪光灯异常抓拍" />
+            </div>
+            <div class="resident-body">
+              <p class="resident-quote" id="resident-quote">
+                “自从床头放了 STILLNESS，我整晚都没有再起过夜。房间安静得不可思议，就像整个世界只剩下我一个人。”
+              </p>
+              <div class="resident-meta" id="resident-meta">
+                林女士 · 上海静安区 · 使用第 19 天 · 已验证住户
+              </div>
+            </div>
+          </article>
+
+          <div>
+            <div class="timeline-list" id="timeline-list">
+              <button class="timeline-item" data-log="0" type="button">
+                <span class="tl-time">00:42</span>
+                <div>
+                  <div class="tl-title">熄灯入睡 · 呼吸平稳</div>
+                  <div class="tl-sub">室内 17 dB · 检测到 1 名住户</div>
+                </div>
+                <span class="tl-tag">正常</span>
+              </button>
+
+              <button class="timeline-item" data-log="1" type="button">
+                <span class="tl-time">01:55</span>
+                <div>
+                  <div class="tl-title">深度睡眠 · 外侧微动</div>
+                  <div class="tl-sub">客厅红外传感器短促触发（系统已静默）</div>
+                </div>
+                <span class="tl-tag">低频异常</span>
+              </button>
+
+              <button class="timeline-item danger" data-log="2" type="button">
+                <span class="tl-time">03:14</span>
+                <div>
+                  <div class="tl-title">门锁轻微转动 · 卧室门开启</div>
+                  <div class="tl-sub">点击回放门轴声学记录</div>
+                </div>
+                <span class="tl-tag">声学告警</span>
+              </button>
+
+              <button class="timeline-item danger" data-log="3" type="button">
+                <span class="tl-time">03:16</span>
+                <div>
+                  <div class="tl-title">床尾停驻 · 电源断开（点击进入暗室排查）</div>
+                  <div class="tl-sub">主照明熄灭 · 开启移动手电光束检索隐藏记录</div>
+                </div>
+                <span class="tl-tag">高危事件</span>
+              </button>
+
+              <button class="timeline-item danger" data-log="4" type="button">
+                <span class="tl-time">03:18</span>
+                <div>
+                  <div class="tl-title">物体靠近镜头 · 呼吸重合</div>
+                  <div class="tl-sub">距离传感器读数：0.18 米</div>
+                </div>
+                <span class="tl-tag">连接中断</span>
+              </button>
+            </div>
+
+            <div class="log-transcript" id="log-transcript">
+              [ARCHIVE READY] 请按时间顺序点击上方夜间节点，调取 407 号房间传感器记录。
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 6: FINAL CLIMAX — LIVE CORRIDOR MONITOR & LIGHT SWITCH RITUAL
+         ==================================================================== -->
+    <section class="section climax-section" id="livefeed">
+      <div class="container">
+        <div class="section-header-row" style="max-width: 980px; margin: 0 auto 30px;">
+          <div>
+            <div class="eyebrow" id="climax-eyebrow">06 / LIVE REMOTE CHECK · CH-04</div>
+            <h2 class="section-title glitch-text" id="climax-title">预约前最后一步：确认门外走廊照明</h2>
+            <p class="lead" id="climax-lead">
+              系统刚刚检测到您所在区域的走廊传感器出现离线漂移。点击下方开关，远程点亮门廊灯以完成校准。
+            </p>
+          </div>
+        </div>
+
+        <div class="cctv-console">
+          <div class="cctv-screen" id="cctv-screen">
+            <img id="cctv-img-far" src="assets/cctv-corridor.jpg" alt="深夜黑暗走廊尽头半开的房门" />
+            <img id="cctv-img-closer" src="assets/cctv-corridor-closer.jpg" alt="走廊暗处正在靠近镜头的人形黑影" />
+            <div class="cctv-scanlines" aria-hidden="true"></div>
+            <div class="cctv-bulb-flash" id="cctv-bulb-flash" aria-hidden="true"></div>
+
+            <div class="ir-hud">
+              <div class="ir-hud-top">
+                <div class="ir-badge"><span class="ir-rec-dot"></span><span>LIVE · CH-04 CORRIDOR</span></div>
+                <div class="ir-badge" id="cctv-live-clock">03:18:11.09</div>
+              </div>
+              <div class="ir-hud-bottom">
+                <span id="cctv-hud-dist">MOTION SENSOR: STANDBY</span>
+                <span id="cctv-hud-light">HALLWAY LIGHT: OFF</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="cctv-controls">
+            <div>
+              <div class="cctv-caption" id="cctv-caption">走廊灯光处于关闭状态。尽头的门似乎开着一条缝。</div>
+              <div class="cctv-sub" id="cctv-sub">提示：按下开关尝试点亮走廊灯，确认里面没有人。</div>
+            </div>
+
+            <button id="btn-light-switch" class="switch-btn" type="button">
+              <span id="switch-dot">○</span>
+              <span id="switch-label">打开走廊灯</span>
+            </button>
+          </div>
+        </div>
+
+        <p class="hidden-whisper" style="text-align: center; margin-top: 28px;">
+          如果你现在往回滑到页面顶部，那个阳光明媚的卧室已经不在了。
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>STILLNESS® 静域深眠实验室 · 哥本哈根 / 上海</div>
+      <div id="footer-status" style="font-family: var(--font-mono);">BUILD 4.07 · ALL NIGHT SENSORS ARMED</div>
+    </div>
+  </footer>
+
+  <!-- Modular Vanilla JS (works seamlessly via HTTP or file://) -->
+  <script src="js/audio.js"></script>
+  <script src="js/visuals.js"></script>
+  <script src="js/jumpscare.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
