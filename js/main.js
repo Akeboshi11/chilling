@@ -1,5 +1,13 @@
 /**
- * STILLNESS® 静域 — Master Experience State Machine & Interactive Lure Engine
+ * STILLNESS® 静域 — Master Experience State Machine & Psychological Horror Engine (v2)
+ * Integrates:
+ *  - Progressive scroll + interaction dread metamorphosis
+ *  - Fake OS System Intrusion Toasts (fourth-wall breach)
+ *  - Subliminal 78ms Scroll Flashes
+ *  - Peripheral Edge-of-Screen Peeker (vanishes with death rattle when looked at)
+ *  - Bongcheon-Dong Weaponized Scroll-Up Hijack & Neck-Snap Ambush
+ *  - Possessed Booking Form Typing Hijack + Optional Live Local Webcam Mirror Ghost
+ *  - Retroactive Hero Corruption & Final 3-Stage Animated Climax Jumpscare
  */
 
 (function () {
@@ -20,14 +28,22 @@
     phantomSeen: false,
     sliderScareTriggered: false,
     residentCorrupted: false,
+    bookingHijacked: false,
+    peekerTriggered: false,
+    subliminal1Done: false,
+    subliminal2Done: false,
+    toast1Done: false,
+    toast2Done: false,
+    scrollHijackDone: false,
+    maxScrollSeen: 0,
     climaxStep: 0,
     climaxCompleted: false,
     isResetting: false,
     quizStep: 0,
-    quizAnswers: []
+    quizAnswers: [],
+    mirrorStream: null
   };
 
-  // DOM Cache
   const els = {
     brandSub: document.getElementById('brand-sub'),
     headerStatusText: document.getElementById('header-status-text'),
@@ -74,6 +90,21 @@
     residentMeta: document.getElementById('resident-meta'),
     timelineItems: document.querySelectorAll('.timeline-item'),
     logTranscript: document.getElementById('log-transcript'),
+    bookingForm: document.getElementById('booking-form'),
+    inputName: document.getElementById('input-name'),
+    inputRoom: document.getElementById('input-room'),
+    bookingHint: document.getElementById('booking-hint'),
+    btnBookingSubmit: document.getElementById('btn-booking-submit'),
+    btnEnableMirror: document.getElementById('btn-enable-mirror'),
+    mirrorVideo: document.getElementById('mirror-video'),
+    mirrorGhost: document.getElementById('mirror-ghost'),
+    mirrorPlaceholder: document.getElementById('mirror-placeholder'),
+    mirrorStatus: document.getElementById('mirror-status'),
+    mirrorRes: document.getElementById('mirror-res'),
+    toastEl: document.getElementById('fake-os-toast'),
+    toastApp: document.getElementById('toast-app'),
+    toastTime: document.getElementById('toast-time'),
+    toastBody: document.getElementById('toast-body'),
     cctvScreen: document.getElementById('cctv-screen'),
     cctvBulbFlash: document.getElementById('cctv-bulb-flash'),
     cctvLiveClock: document.getElementById('cctv-live-clock'),
@@ -89,9 +120,6 @@
     footerStatus: document.getElementById('footer-status')
   };
 
-  // --------------------------------------------------------------------------
-  // Helper: Format elapsed time mm:ss
-  // --------------------------------------------------------------------------
   function getElapsedFormatted() {
     const sec = Math.floor((Date.now() - state.startedAt) / 1000);
     const m = String(Math.floor(sec / 60)).padStart(2, '0');
@@ -115,20 +143,39 @@
 
   function addInteractionDread(amount) {
     state.interactions++;
-    state.interactionDread = Math.min(0.62, state.interactionDread + amount);
+    state.interactionDread = Math.min(0.65, state.interactionDread + amount);
     recalcDread();
   }
 
   // --------------------------------------------------------------------------
-  // Core Progressive Dread & Retroactive Corruption Engine
+  // Fourth-Wall Breach: Fake OS System Intrusion Toast
+  // --------------------------------------------------------------------------
+  let toastHideTimer = null;
+  function showOsToast(appName, message, timeLabel = '刚刚') {
+    if (!els.toastEl) return;
+    clearTimeout(toastHideTimer);
+    els.toastApp.textContent = appName;
+    els.toastTime.textContent = timeLabel;
+    els.toastBody.textContent = message;
+    els.toastEl.classList.add('visible');
+    audio.playSoftTick();
+
+    toastHideTimer = setTimeout(() => {
+      els.toastEl.classList.remove('visible');
+    }, 5200);
+  }
+
+  // --------------------------------------------------------------------------
+  // Core Progressive Dread, Subliminal Flashes, Peeker & Scroll-Up Trap
   // --------------------------------------------------------------------------
   function recalcDread() {
     if (state.isResetting) return;
+
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    state.scrollDread = Math.min(0.55, (window.scrollY / maxScroll) * 0.55);
+    const scrollRatio = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+    state.scrollDread = scrollRatio * 0.56;
 
     const combined = Math.min(1, state.scrollDread + state.interactionDread);
-    // Dread never decreases while exploring downward; only resets explicitly
     state.totalDread = Math.max(state.totalDread, combined);
 
     const d = state.totalDread;
@@ -137,9 +184,9 @@
     visuals.setDread(d);
 
     let nextStage = 0;
-    if (d >= 0.80) nextStage = 4;
-    else if (d >= 0.56) nextStage = 3;
-    else if (d >= 0.32) nextStage = 2;
+    if (d >= 0.78) nextStage = 4;
+    else if (d >= 0.54) nextStage = 3;
+    else if (d >= 0.30) nextStage = 2;
     else if (d >= 0.14) nextStage = 1;
 
     if (nextStage !== state.stage) {
@@ -148,9 +195,65 @@
       applyStageNarrative(nextStage);
     }
 
-    // Trigger retroactive hero corruption once user goes deep enough
-    if (d >= 0.48 && !state.heroCorrupted) {
+    // Retroactive Hero Corruption once deep enough
+    if (d >= 0.45 && !state.heroCorrupted) {
       corruptHeroRetroactively();
+    }
+
+    // Fake OS Toast #1 around dread 0.34
+    if (d >= 0.34 && !state.toast1Done) {
+      state.toast1Done = true;
+      showOsToast(
+        'STILLNESS 守护进程',
+        '检测到当前麦克风环境底噪异常：你身后似乎有极轻微的衣物摩擦声。',
+        new Date().toTimeString().slice(0, 5)
+      );
+    }
+
+    // Peripheral Right-Edge Peeker silently creeps out when reading middle sections!
+    if (scrollRatio >= 0.38 && scrollRatio <= 0.68 && d >= 0.32 && !state.peekerTriggered) {
+      state.peekerTriggered = true;
+      setTimeout(() => jumpscare.showEdgePeeker(), 900);
+    }
+
+    // Subliminal 78ms face flash #1 while scrolling mid-page
+    if (scrollRatio >= 0.48 && d >= 0.40 && !state.subliminal1Done) {
+      state.subliminal1Done = true;
+      jumpscare.triggerSubliminalFlash();
+    }
+
+    // Fake OS Toast #2 around dread 0.64
+    if (d >= 0.64 && !state.toast2Done) {
+      state.toast2Done = true;
+      showOsToast(
+        '门锁状态异常 · CH-01',
+        '卧室门锁已于 03:17 从外侧开启。不要立刻回头确认。',
+        '03:17'
+      );
+    }
+
+    // Subliminal 78ms face flash #2 deeper down
+    if (scrollRatio >= 0.74 && d >= 0.62 && !state.subliminal2Done) {
+      state.subliminal2Done = true;
+      jumpscare.triggerSubliminalFlash();
+    }
+
+    // BONGCHEON-DONG WEAPONIZED SCROLL-UP TRAP:
+    // If user goes deep (past 62% of page) and then panics and scrolls back UP by > 420px,
+    // lock scroll briefly and fire the 3-frame neck-snap head ambush!
+    if (window.scrollY > state.maxScrollSeen) {
+      state.maxScrollSeen = window.scrollY;
+    } else if (
+      !state.scrollHijackDone &&
+      state.totalDread >= 0.60 &&
+      state.maxScrollSeen > maxScroll * 0.60 &&
+      state.maxScrollSeen - window.scrollY > 420
+    ) {
+      state.scrollHijackDone = true;
+      ensureAudioStarted();
+      jumpscare.triggerScrollHijackScare(() => {
+        showOsToast('STILLNESS · 异常拦截', '它注意到你刚才想往回逃了。', '刚刚');
+      });
     }
   }
 
@@ -160,22 +263,22 @@
       els.brandSub.textContent = '静域深眠实验室';
       els.headerStatusText.textContent = '环境静谧 · 18 dB';
     } else if (stage === 1) {
-      document.title = 'STILLNESS® 静域 · 夜间监听中';
+      document.title = 'STILLNESS® 静域 · 正在倾听你的房间';
       els.brandSub.textContent = '静域夜间感知系统';
       els.headerStatusText.textContent = '微动捕获 · 23 dB';
     } else if (stage === 2) {
-      document.title = '静域 · 检测到第二声源';
+      document.title = '静域 · 检测到第二呼吸源';
       els.brandSub.textContent = '房间内检测到 2 名对象';
       els.headerStatusText.textContent = '门隙异常 · 03:17';
     } else if (stage === 3) {
       document.title = '别回头';
-      els.brandSub.textContent = '它就在房门外';
+      els.brandSub.textContent = '她就在门后面';
       els.headerStatusText.textContent = 'REC ● 门未锁闭';
       els.footerStatus.textContent = 'CH-04 OVERRIDE // DOOR OPEN';
     } else if (stage === 4) {
-      document.title = '门已经开了';
-      els.brandSub.textContent = '它在看着屏幕的反光';
-      els.headerStatusText.textContent = 'ALERT · 距离 0.4m';
+      document.title = '她看见你了';
+      els.brandSub.textContent = '不要看屏幕反光';
+      els.headerStatusText.textContent = 'ALERT · 距离 0.2m';
     }
   }
 
@@ -184,9 +287,9 @@
     document.body.classList.add('hero-corrupted');
 
     els.heroEyebrow.textContent = 'CH-01 · 凌晨 03:17 · 房间未上锁';
-    els.heroTitle.innerHTML = '它已经站在你床边<br />听了很久。';
+    els.heroTitle.innerHTML = '她已经站在你床边<br />看了你很久。';
     els.heroLead.textContent =
-      '你刚才滑回去的时候，以为页面顶部还是明亮的早晨。但 STILLNESS 的镜头里，一直映着你身后的那扇门。';
+      '你滑回顶部的时候，以为这里还是明亮的早晨。但 STILLNESS 的镜头玻璃里，一直映着你身后的那扇门。';
     els.btnHeroAudio.textContent = '不要再往上滑了';
     els.heroCapLeft.textContent = 'REC ● BEDROOM LENS REFLECTION';
     els.heroCapRight.textContent = '03:17 AM · 检测到视线接触';
@@ -194,11 +297,11 @@
     els.metric3Label.textContent = '当前房间呼吸源计数';
   }
 
-  // Subtle tab-switch horror message when user leaves and comes back
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && state.totalDread >= 0.35) {
+    if (!document.hidden && state.totalDread >= 0.32) {
       const prevTitle = document.title;
-      document.title = '你刚才切走的时候，它靠近了一步';
+      document.title = '你刚才切走的时候，她又近了一步';
+      audio.playDeathRattle(1.0, -0.7);
       setTimeout(() => {
         if (!document.hidden) document.title = prevTitle;
       }, 4200);
@@ -221,8 +324,8 @@
       els.btnHeroAudio.textContent = '声景已启动 · 向下滑动继续体验 ↓';
       document.getElementById('hardware').scrollIntoView({ behavior: 'smooth' });
     } else {
-      audio.playBreath(-0.6, 0.5);
-      jumpscare.triggerFlicker(1.1);
+      audio.playDeathRattle(1.2, -0.6);
+      jumpscare.triggerFlicker(1.2);
     }
   });
 
@@ -248,21 +351,20 @@
       ensureAudioStarted();
       els.oscAlert.classList.add('visible');
       els.oscNote.classList.add('warning');
-      els.oscNote.textContent = '异常读数：在主卧床尾 1.2 米处捕获到另一组较慢的呼吸频率（9 次/分）。';
+      els.oscNote.textContent = '异常读数：在主卧床尾 1.2 米处捕获到另一组嘶哑缓慢的呼吸（9 次/分）。';
 
       if (!state.phantomSeen) {
         state.phantomSeen = true;
-        addInteractionDread(0.14);
+        addInteractionDread(0.15);
         visuals.triggerPhantomWave();
-        audio.playBreath(0.65, 0.36);
+        audio.playDeathRattle(1.1, 0.72);
 
-        // Polite "auto-calibration" cover-up after 3.2s to create uncanny doubt
         clearTimeout(phantomTimer);
         phantomTimer = setTimeout(() => {
           if (state.totalDread < 0.55) {
             els.oscAlert.classList.remove('visible');
             els.oscNote.classList.remove('warning');
-            els.oscNote.textContent = '系统已自动过滤该异常声源（标注为：墙体气流共振）。';
+            els.oscNote.textContent = '系统已自动隐藏该声源（伪标注为：墙体气流共振）。';
           }
         }, 3200);
       }
@@ -274,7 +376,7 @@
   });
 
   // --------------------------------------------------------------------------
-  // LURE #2: Interactive Night Soundscape Cards (Spatial Knocks & Breath)
+  // LURE #2: Interactive Night Soundscape Cards (Knocks + Ju-On Death Rattle)
   // --------------------------------------------------------------------------
   els.soundCards.forEach((card) => {
     card.addEventListener('click', () => {
@@ -296,18 +398,18 @@
           card.classList.add('haunted');
           document.getElementById('hearth-idx').textContent = 'LIVE CAPTURE · 03:14';
           document.getElementById('hearth-title').textContent = '门外轻叩（3 声）';
-          document.getElementById('hearth-desc').textContent = '音频源已自动切换至您的卧室门外麦克风。刚才敲门的不是风。';
+          document.getElementById('hearth-desc').textContent = '音频源已强制切至卧室门外麦克风。刚才敲门的不是风。';
           document.getElementById('hearth-meta').textContent = '左声道 · 距门板 0.3m';
-          jumpscare.triggerFlicker(1);
+          jumpscare.triggerFlicker(1.1);
           addInteractionDread(0.16);
         } else if (cue === 'breath') {
           card.classList.add('haunted');
           document.getElementById('silence-idx').textContent = 'PROXIMITY ALERT';
-          document.getElementById('silence-title').textContent = '就在你右耳后方';
-          document.getElementById('silence-desc').textContent = '降噪已彻底关闭。请确认刚才那一声缓慢呼气不是来自你的房间。';
-          document.getElementById('silence-meta').textContent = '右声道 · 极近距离';
-          jumpscare.triggerFlicker(1.3);
-          addInteractionDread(0.18);
+          document.getElementById('silence-title').textContent = '右耳后方 · 喉音';
+          document.getElementById('silence-desc').textContent = '降噪已彻底关闭。请确认刚才贴着右耳的咯咯喉音不是从身后传来的。';
+          document.getElementById('silence-meta').textContent = '右声道 · 0.15m';
+          jumpscare.triggerFlicker(1.4);
+          addInteractionDread(0.19);
         }
       });
 
@@ -330,24 +432,24 @@
       q: '您通常在几点熄灯准备入睡？',
       opts: [
         { text: '23:00 之前，作息相对规律', dread: 0.04 },
-        { text: '00:00 – 02:00，习惯在黑暗里看会儿手机', dread: 0.06 },
-        { text: '经常清醒到凌晨三点以后', dread: 0.09 }
+        { text: '00:00 – 02:00，习惯在黑暗里看会儿手机', dread: 0.07 },
+        { text: '经常清醒到凌晨三点以后', dread: 0.10 }
       ]
     },
     {
       q: '入睡前，您会特意确认卧室门已经反锁吗？',
       opts: [
         { text: '每次都会反锁，否则睡不踏实', dread: 0.06 },
-        { text: '通常虚掩着，留一条透气的缝', dread: 0.09 },
-        { text: '明明记得锁了，但早上偶尔发现门开着', dread: 0.12, creepy: true }
+        { text: '通常虚掩着，留一条透气的缝', dread: 0.10 },
+        { text: '明明记得锁了，但早上偶尔发现门开着', dread: 0.13, creepy: true }
       ]
     },
     {
-      q: '如果凌晨三点醒来，感觉房间门缝外站着人，您会——',
+      q: '如果凌晨三点醒来，听见卧室门缝外传来微弱的喉咙咯咯声，您会——',
       opts: [
-        { text: '立刻打开手机手电筒照向门口', dread: 0.09 },
-        { text: '屏住呼吸，假装自己还在熟睡', dread: 0.11 },
-        { text: '不敢动——因为我觉得它已经知道我醒了', dread: 0.15, creepy: true }
+        { text: '立刻打开手机手电筒照向门口', dread: 0.10 },
+        { text: '屏住呼吸，死死闭紧眼睛装睡', dread: 0.12 },
+        { text: '不敢动——因为我觉得她正歪着头看我有没有醒', dread: 0.16, creepy: true }
       ]
     }
   ];
@@ -388,7 +490,7 @@
   function showQuizReport() {
     els.quizBody.style.display = 'none';
     els.quizReport.classList.add('visible');
-    els.quizStepLabel.textContent = '终端环境采样完成 · 风险等级 HIGH';
+    els.quizStepLabel.textContent = '终端环境采样完成 · 风险等级 CRITICAL';
 
     const now = new Date();
     const hour = now.getHours();
@@ -399,10 +501,10 @@
     els.telDoor.textContent = isNight ? '暗光暴露 · 门隙 18%' : '室内背光 · 门隙 14%';
 
     els.reportVerdict.textContent =
-      `系统在您停留的 ${getElapsedFormatted()} 内记录到微弱的视线偏移。当前分辨率 ${window.innerWidth}×${window.innerHeight} 屏幕反光较强——建议不要立刻回头查看身后，请先向下拖动 940nm 红外夜视对比画面，确认门口是否空无一人。`;
+      `系统在您停留的 ${getElapsedFormatted()} 内记录到多次瞳孔偏移。当前屏幕 ${window.innerWidth}×${window.innerHeight} 的玻璃反光较强——切勿立刻猛回头，请先向下拖动 940nm 红外夜视对比画面，核实门缝后面到底有没有人。`;
 
-    audio.playBreath(-0.4, 0.35);
-    jumpscare.triggerFlicker(0.9);
+    audio.playDeathRattle(1.3, -0.5);
+    jumpscare.triggerFlicker(1.0);
   }
 
   renderQuizStep(0);
@@ -415,46 +517,37 @@
 
   function setCompareSlider(pct) {
     sliderPct = Math.max(2, Math.min(98, pct));
-    // Day layer covers left side up to (100 - sliderPct)? Wait:
-    // Dragging RIGHT reveals MORE night vision from the left? Let's make it super intuitive:
-    // Left side = Night Vision revealed as divider moves RIGHT!
-    // Wait: let's match clip-path: Day layer sits on the RIGHT (`inset(0 0 0 ${sliderPct}%)`),
-    // so dragging the knob RIGHT progressively wipes away daylight and reveals Night Vision!
     els.compareDayLayer.style.clipPath = `inset(0 0 0 ${sliderPct}%)`;
     els.compareDivider.style.left = `${sliderPct}%`;
     els.compareStage.setAttribute('aria-valuenow', String(Math.round(sliderPct)));
     els.comparePct.textContent = `夜视揭露进度：${Math.round(sliderPct)}%`;
 
-    // Target lock appears when doorway crack (around ~56%) is exposed!
     if (!state.sliderScareTriggered) {
       if (sliderPct >= 54) {
         els.irTargetBox.classList.add('locked');
-        els.compareHintText.textContent = '⚠ 红外镜头在右侧门缝中锁定到静止人形轮廓，继续向右放大查看…';
+        els.compareHintText.textContent = '⚠ 红外镜头在右侧门缝里锁定到一只充血的眼睛，继续向右放大查看…';
         els.compareHintText.style.color = '#d9534f';
       } else {
         els.irTargetBox.classList.remove('locked');
       }
 
-      // MICRO-JUMPSCARE TRIGGER past 76%!
       if (sliderPct >= 76) {
         state.sliderScareTriggered = true;
         sliderDragging = false;
         ensureAudioStarted();
-        addInteractionDread(0.22);
+        addInteractionDread(0.24);
 
         jumpscare.triggerMicroScare(() => {
-          // After the shock flash, the hallway is suddenly EMPTY!
           els.compareNightImg.src = 'assets/cctv-corridor.jpg';
           els.irTargetBox.classList.remove('locked');
-          els.irStatusRight.textContent = 'TARGET LOST · DOOR OPEN';
-          els.compareHintText.textContent = '刚才门缝里的轮廓消失了。它没有退回走廊。';
+          els.irStatusRight.textContent = 'TARGET LOST · INSIDE ROOM';
+          els.compareHintText.textContent = '刚才门缝里的东西不见了。门板没有向外动——她进来了。';
           els.compareHintText.style.color = '#d9534f';
-        });
+        }, '你 看 见 我 了');
       }
     }
   }
 
-  // Initialize divider cleanly at 22%
   setCompareSlider(22);
 
   function updateSliderFromClientX(clientX) {
@@ -489,45 +582,46 @@
   // --------------------------------------------------------------------------
   const logScripts = [
     {
-      text: '[00:42:11] 主卧灯光关闭。毫米波锁定 1 名住户，心率 61 bpm，呼吸平稳。白噪音渐入。',
+      text: '[00:42:11] 主卧灯光关闭。毫米波锁定 1 名住户，心率 61 bpm，呼吸平稳。',
       action: () => {
         audio.playSoftTick();
         addInteractionDread(0.05);
       }
     },
     {
-      text: '[01:55:04] 客厅红外传感器短促触发（持续 1.8 秒）。住户未醒来。407 号房间床头镜头画面已存档异常噪点。',
+      text: '[01:55:04] 客厅红外传感器触发（持续 1.8 秒）。407 号房间床头画面捕捉到长发黑影掠过门缝。',
       action: () => {
         audio.playSoftTick();
         corruptResidentCard();
-        addInteractionDread(0.10);
+        addInteractionDread(0.11);
       }
     },
     {
-      text: '[03:14:29] 声学告警：金属门执手被缓慢压下。卧室门向外侧推开 14 厘米。请仔细听——走廊里没有脚步声。',
+      text: '[03:14:29] 声学告警：金属门执手被缓慢压下。卧室门向外推开 14 厘米——紧接着录到一声极近的喉音。',
       action: () => {
         corruptResidentCard();
         audio.playDoorCreak();
-        jumpscare.triggerFlicker(1.2);
-        addInteractionDread(0.14);
+        setTimeout(() => audio.playDeathRattle(1.2, 0.55), 1100);
+        jumpscare.triggerFlicker(1.3);
+        addInteractionDread(0.15);
       }
     },
     {
-      text: '[03:16:08] 主照明断电。移动鼠标（手电筒光束）扫视网页四周暗处——有些字只有在停电之后才看得见。',
+      text: '[03:16:08] 主照明断电。移动鼠标（手电筒光束）扫视网页四周暗处——有些警告只有停电后才看得见。',
       action: () => {
         corruptResidentCard();
         audio.playPowerCut();
         visuals.setFlashlight(true);
-        addInteractionDread(0.18);
+        addInteractionDread(0.19);
       }
     },
     {
-      text: '[03:18:02] 极近距离告警：未知对象停在镜头前 0.18 米处。双呼吸频率完全重合。实时通道 CH-04 已在下方强制接通。',
+      text: '[03:18:02] 极近距离告警：对象歪着头贴在镜头前 0.14 米处。呼吸频率与住户完全重合。',
       action: () => {
         corruptResidentCard();
-        audio.playBreath(0, 0.72);
-        audio.startHeartbeat(86);
-        addInteractionDread(0.18);
+        audio.playDeathRattle(1.5, 0);
+        audio.startHeartbeat(94);
+        addInteractionDread(0.19);
       }
     }
   ];
@@ -536,8 +630,8 @@
     if (state.residentCorrupted) return;
     state.residentCorrupted = true;
     els.residentCard.classList.add('corrupted');
-    els.residentQuote.textContent = '“不是我睡得沉……是我听见床尾站着人，一整夜都不敢睁开眼睛。”';
-    els.residentMeta.textContent = '407 号档案已封存 · 住户于次日搬离 · 设备仍在运行';
+    els.residentQuote.textContent = '“不是我睡得沉……是我听见她歪着头趴在床尾咯咯作响，一整夜都不敢睁眼。”';
+    els.residentMeta.textContent = '407 号档案已封存 · 住户连夜搬离 · 监控至今未离线';
   }
 
   els.timelineItems.forEach((btn) => {
@@ -556,17 +650,145 @@
   });
 
   // --------------------------------------------------------------------------
+  // LURE #5.5: Possessed Booking Form Hijack & Live Local Webcam Mirror Ghost
+  // --------------------------------------------------------------------------
+  let hijackTimers = [];
+
+  function triggerBookingHijack() {
+    if (state.bookingHijacked) return;
+    state.bookingHijacked = true;
+    ensureAudioStarted();
+    addInteractionDread(0.22);
+
+    els.bookingForm.classList.add('possessed');
+    els.inputName.readOnly = true;
+    els.inputRoom.readOnly = true;
+    els.inputName.classList.add('hijacked');
+    els.inputRoom.classList.add('hijacked');
+    els.inputName.value = '';
+    els.inputRoom.value = '';
+    els.bookingHint.style.color = '#d9534f';
+    els.bookingHint.textContent = '⚠ 键盘输入已被远程接管…';
+
+    const msg1 = '不 用 预 约 了 。 我 已 经 在 门 后 了 。';
+    const msg2 = '现 在 不 要 回 头 看 身 后';
+
+    let i = 0;
+    const typeFirst = () => {
+      if (i < msg1.length) {
+        els.inputName.value += msg1[i];
+        audio.playKeyClack();
+        i++;
+        hijackTimers.push(setTimeout(typeFirst, 68 + Math.random() * 55));
+      } else {
+        let j = 0;
+        const typeSecond = () => {
+          if (j < msg2.length) {
+            els.inputRoom.value += msg2[j];
+            audio.playKeyClack();
+            j++;
+            hijackTimers.push(setTimeout(typeSecond, 65 + Math.random() * 50));
+          } else {
+            els.btnBookingSubmit.textContent = '确认让 她 进 来';
+            audio.playDeathRattle(1.3, 0);
+            hijackTimers.push(setTimeout(() => {
+              jumpscare.triggerMicroScare(null, '别 回 头');
+            }, 650));
+          }
+        };
+        hijackTimers.push(setTimeout(typeSecond, 260));
+      }
+    };
+    typeFirst();
+  }
+
+  if (els.inputName) {
+    els.inputName.addEventListener('input', () => {
+      if (!state.bookingHijacked && els.inputName.value.trim().length >= 2) {
+        triggerBookingHijack();
+      }
+    });
+  }
+
+  if (els.bookingForm) {
+    els.bookingForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      ensureAudioStarted();
+      if (!state.bookingHijacked) {
+        triggerBookingHijack();
+      } else {
+        jumpscare.triggerMicroScare(null, '门 已 经 开 了');
+      }
+    });
+  }
+
+  // Optional Hotel-626-style Local Webcam Mirror Calibration
+  function stopMirrorCamera() {
+    if (state.mirrorStream) {
+      state.mirrorStream.getTracks().forEach((t) => t.stop());
+      state.mirrorStream = null;
+    }
+    if (els.mirrorVideo) {
+      els.mirrorVideo.srcObject = null;
+      els.mirrorVideo.classList.remove('active');
+    }
+    if (els.mirrorGhost) els.mirrorGhost.classList.remove('manifest');
+    if (els.mirrorPlaceholder) els.mirrorPlaceholder.style.display = '';
+    if (els.mirrorStatus) els.mirrorStatus.textContent = 'OPTICAL MIRROR: STANDBY';
+  }
+
+  if (els.btnEnableMirror) {
+    els.btnEnableMirror.addEventListener('click', async () => {
+      ensureAudioStarted();
+      addInteractionDread(0.16);
+      els.mirrorStatus.textContent = 'CONNECTING OPTICS...';
+
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+          state.mirrorStream = stream;
+          els.mirrorVideo.srcObject = stream;
+          els.mirrorVideo.classList.add('active');
+          els.mirrorPlaceholder.style.display = 'none';
+          els.mirrorStatus.textContent = 'LIVE MIRROR · 检测到 1 张人脸';
+          els.mirrorRes.textContent = 'REC ●';
+
+          // 2.6 seconds later: silently manifest the pale apparition standing behind their own shoulder!
+          setTimeout(() => {
+            if (!state.mirrorStream) return;
+            els.mirrorGhost.classList.add('manifest');
+            els.mirrorStatus.textContent = 'ALERT · 检测到 2 张人脸（右肩后方）';
+            els.mirrorStatus.style.color = '#ef5350';
+            audio.playDeathRattle(1.6, 0.85);
+            jumpscare.triggerFlicker(1.1);
+          }, 2600);
+          return;
+        } catch (_) {
+          // Graceful fallback if user declines camera or no camera exists
+        }
+      }
+
+      // Fallback atmospheric mirror illusion when camera unavailable
+      els.mirrorPlaceholder.innerHTML =
+        '<div style="font-family:var(--font-mono);color:#d9534f;font-size:0.75rem;margin-bottom:8px;">CAMERA UNAVAILABLE · GLASS REFLECTION MODE</div><p style="color:#c8c4bc;">即使未开启摄像头，漆黑的屏幕玻璃依然能映出你身后门口的轮廓。</p>';
+      els.mirrorGhost.classList.add('manifest');
+      els.mirrorStatus.textContent = 'REFLECTION ANOMALY DETECTED';
+      audio.playDeathRattle(1.4, 0.7);
+    });
+  }
+
+  // --------------------------------------------------------------------------
   // LURE #6: Final Live Corridor Monitor & 3-Click Light Switch Ritual Climax
   // --------------------------------------------------------------------------
   els.btnLightSwitch.addEventListener('click', () => {
     ensureAudioStarted();
 
     if (state.climaxStep === 0) {
-      // CLICK 1: Bulb flickers -> Entity steps OUT into the corridor!
       state.climaxStep = 1;
-      addInteractionDread(0.22);
+      addInteractionDread(0.24);
       audio.playLightSwitch(true);
-      audio.startHeartbeat(106);
+      audio.playDeathRattle(1.5, 0.45);
+      audio.startHeartbeat(112);
 
       els.cctvBulbFlash.classList.remove('flickering');
       void els.cctvBulbFlash.offsetWidth;
@@ -574,34 +796,34 @@
 
       setTimeout(() => {
         els.cctvScreen.classList.add('step-1');
-        els.cctvHudDist.textContent = 'MOTION DETECTED · 2.1m';
+        els.cctvHudDist.textContent = 'MOTION DETECTED · 0.9m';
         els.cctvHudLight.textContent = 'BALLAST FAULT';
-        els.cctvCaption.textContent = '灯闪了两下又灭了。……走廊中间刚才是不是没人？';
-        els.cctvSub.textContent = '对象面向镜头静止不动。是否再次尝试点亮走廊灯？';
+        els.cctvCaption.textContent = '灯闪灭的瞬间……她已经贴到镜头右边了。';
+        els.cctvSub.textContent = '她歪着头一动不动，直视镜头。是否再次尝试点亮走廊灯？';
         els.switchLabel.textContent = '再试一次开灯';
         els.switchDot.textContent = '◐';
       }, 210);
     } else if (state.climaxStep === 1) {
-      // CLICK 2: Tense slow zoom-in + heavy close breathing right before final strike
       state.climaxStep = 2;
-      addInteractionDread(0.25);
+      addInteractionDread(0.28);
       audio.playLightSwitch(false);
-      audio.playBreath(0.25, 0.78);
-      audio.startHeartbeat(132);
+      audio.playDeathRattle(1.6, 0);
+      audio.playBreath(0, 0.85);
+      audio.startHeartbeat(144);
 
       els.cctvScreen.classList.add('step-2');
-      els.cctvHudDist.textContent = 'PROXIMITY CRITICAL · 0.6m';
-      els.cctvHudLight.textContent = 'FLASH READY';
-      els.cctvCaption.textContent = '它离镜头太近了。不要按最后一次。';
-      els.cctvSub.textContent = '警告：强行触发补光灯将立即曝光近距物体。';
+      els.cctvHudDist.textContent = 'PROXIMITY CRITICAL · 0.12m';
+      els.cctvHudLight.textContent = 'FLASH ARMED';
+      els.cctvCaption.textContent = '她的脸几乎贴在玻璃上了。不要按最后一次。';
+      els.cctvSub.textContent = '警告：强行触发补光灯将立即正面照亮 12 厘米处的物体。';
       els.switchLabel.textContent = '强行开启补光灯';
       els.switchDot.textContent = '●';
       els.btnLightSwitch.classList.add('danger-pulse');
     } else {
-      // CLICK 3: MASTER FULL-SCREEN JUMPSCARE CLIMAX!
       state.climaxStep = 3;
       state.climaxCompleted = true;
       visuals.setFlashlight(false);
+      stopMirrorCamera();
 
       jumpscare.triggerMasterJumpscare(
         {
@@ -609,7 +831,7 @@
           interactions: state.interactions + 1
         },
         () => {
-          els.cctvCaption.textContent = '通道 CH-04 已断开。希望你今晚睡个好觉。';
+          els.cctvCaption.textContent = '通道 CH-04 已断开。今晚睡觉前，记得反锁门。';
           els.switchLabel.textContent = '重新连接 CH-04';
           els.btnLightSwitch.classList.remove('danger-pulse');
           state.climaxStep = 0;
@@ -624,15 +846,23 @@
   // --------------------------------------------------------------------------
   els.btnResetSite.addEventListener('click', () => {
     state.isResetting = true;
+    hijackTimers.forEach((t) => clearTimeout(t));
+    hijackTimers = [];
+    clearTimeout(toastHideTimer);
+    if (els.toastEl) els.toastEl.classList.remove('visible');
+
     jumpscare.hideAftermath();
     audio.stopHeartbeat();
     visuals.setFlashlight(false);
+    stopMirrorCamera();
 
-    // Jump cleanly to top BEFORE re-enabling scroll dread so smooth-scroll
-    // events from the bottom of the page never re-corrupt the freshly reset hero.
-    window.scrollTo({ top: 0, behavior: 'auto' });
+    // Bypass CSS `html { scroll-behavior: smooth }` so the jump to y=0 is truly instant
+    const prevScrollBehavior = document.documentElement.style.scrollBehavior;
+    document.documentElement.style.scrollBehavior = 'auto';
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
 
-    // Reset full experience cleanly to serene luxury marketing mode
     state.scrollDread = 0;
     state.interactionDread = 0;
     state.totalDread = 0;
@@ -642,6 +872,14 @@
     state.phantomSeen = false;
     state.sliderScareTriggered = false;
     state.residentCorrupted = false;
+    state.bookingHijacked = false;
+    state.peekerTriggered = false;
+    state.subliminal1Done = false;
+    state.subliminal2Done = false;
+    state.toast1Done = false;
+    state.toast2Done = false;
+    state.scrollHijackDone = false;
+    state.maxScrollSeen = 0;
     state.climaxStep = 0;
     state.climaxCompleted = false;
     state.quizStep = 0;
@@ -649,14 +887,14 @@
     state.startedAt = Date.now();
 
     document.body.setAttribute('data-stage', '0');
-    document.body.classList.remove('hero-corrupted', 'flashlight-mode');
+    document.body.classList.remove('hero-corrupted', 'flashlight-mode', 'scroll-locked');
     document.documentElement.style.setProperty('--dread', '0');
     audio.updateDread(0);
     visuals.setDread(0);
     applyStageNarrative(0);
     els.footerStatus.textContent = 'BUILD 4.07 · ALL NIGHT SENSORS ARMED';
 
-    // Restore Hero text
+    // Restore Hero
     els.heroEyebrow.textContent = 'STILLNESS ONE · 第三代居家深眠系统';
     els.heroTitle.innerHTML = '每一晚，都有人<br />静静倾听你的呼吸。';
     els.heroLead.textContent =
@@ -667,7 +905,7 @@
     els.metric3.textContent = '0.001 Lux';
     els.metric3Label.textContent = '全暗环境无感守望';
 
-    // Restore Biometric Oscilloscope slider
+    // Restore Oscilloscope
     els.sensitivitySlider.value = '28';
     els.sensitivityVal.textContent = '28%';
     visuals.setSensitivity(28);
@@ -675,7 +913,7 @@
     els.oscNote.classList.remove('warning');
     els.oscNote.textContent = '提示：将灵敏度调高至 60% 以上，可感知卧室门外的细微气流波动。';
 
-    // Restore slider & resident card & archive log & quiz
+    // Restore Slider, Resident Archive, Quiz, Booking Form, Sound Cards, CCTV
     els.compareNightImg.src = 'assets/compare-night-entity.jpg';
     els.irTargetBox.classList.remove('locked');
     els.irStatusRight.textContent = 'DOOR STATE: AJAR';
@@ -694,7 +932,19 @@
     els.quizReport.classList.remove('visible');
     renderQuizStep(0);
 
-    // Restore soundscape cards
+    if (els.bookingForm) {
+      els.bookingForm.classList.remove('possessed');
+      els.inputName.readOnly = false;
+      els.inputRoom.readOnly = false;
+      els.inputName.classList.remove('hijacked');
+      els.inputRoom.classList.remove('hijacked');
+      els.inputName.value = '';
+      els.inputRoom.value = '';
+      els.bookingHint.style.color = '';
+      els.bookingHint.textContent = '所有信息仅用于本次页面交互体验，不会上传任何服务器。';
+      els.btnBookingSubmit.textContent = '提交夜间勘测预约';
+    }
+
     document.getElementById('card-hearth').classList.remove('haunted', 'playing');
     document.getElementById('hearth-idx').textContent = 'PRESET 03';
     document.getElementById('hearth-title').textContent = '木屋壁炉';
@@ -707,7 +957,6 @@
     document.getElementById('silence-desc').textContent = '反向相位抵消全部环境底噪，让你独自置身真空般的宁静。';
     document.getElementById('silence-meta').textContent = 'ANC 深度隔绝';
 
-    // Restore Live Corridor Monitor console
     els.cctvScreen.classList.remove('step-1', 'step-2');
     els.cctvHudDist.textContent = 'MOTION SENSOR: STANDBY';
     els.cctvHudLight.textContent = 'HALLWAY LIGHT: OFF';
@@ -717,20 +966,22 @@
     els.switchDot.textContent = '○';
     els.btnLightSwitch.classList.remove('danger-pulse');
 
-    setTimeout(() => {
+    requestAnimationFrame(() => {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      document.documentElement.style.scrollBehavior = prevScrollBehavior;
       state.isResetting = false;
       recalcDread();
-    }, 120);
+    });
   });
 
   els.btnStayDark.addEventListener('click', () => {
     jumpscare.hideAftermath();
     visuals.setFlashlight(true);
-    audio.updateDread(0.85);
+    audio.updateDread(0.88);
   });
 
   // --------------------------------------------------------------------------
-  // Live Clocks (Real local time + CCTV millisecond tick)
+  // Live Clocks
   // --------------------------------------------------------------------------
   setInterval(() => {
     const now = new Date();
@@ -743,7 +994,6 @@
     if (els.cctvLiveClock) els.cctvLiveClock.textContent = `${timeStr}.${ms}`;
   }, 90);
 
-  // Scroll listener
   window.addEventListener('scroll', recalcDread, { passive: true });
   recalcDread();
 })();

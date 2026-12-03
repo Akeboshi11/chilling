@@ -20,12 +20,30 @@
   <div id="vignette-overlay" aria-hidden="true"></div>
   <div id="flashlight-overlay" aria-hidden="true"></div>
 
-  <!-- Full-Screen Jumpscare Layer -->
+  <!-- Peripheral Right-Edge Peeker (vanishes with death rattle when user looks toward it) -->
+  <div id="edge-peeker" aria-hidden="true">
+    <img src="assets/jumpscare-crooked.jpg" alt="" />
+  </div>
+
+  <!-- Fake OS System Intrusion Toast -->
+  <div id="fake-os-toast" role="status" aria-live="polite">
+    <div class="toast-icon">!</div>
+    <div style="flex:1;">
+      <div class="toast-head">
+        <strong id="toast-app" style="color:#d8d6d0;font-weight:500;">STILLNESS 后台服务</strong>
+        <span id="toast-time">刚刚</span>
+      </div>
+      <div class="toast-body" id="toast-body">检测到当前房间底噪发生微弱偏移。</div>
+    </div>
+  </div>
+
+  <!-- Full-Screen Multi-Frame Jumpscare Layer -->
   <div id="jumpscare-overlay" role="presentation" aria-hidden="true">
-    <img id="jumpscare-img-main" class="jumpscare-layer" src="assets/jumpscare-face.jpg" alt="" />
-    <img id="jumpscare-img-red" class="jumpscare-layer" src="assets/jumpscare-face.jpg" alt="" />
-    <img id="jumpscare-img-cyan" class="jumpscare-layer" src="assets/jumpscare-face.jpg" alt="" />
+    <img id="jumpscare-img-main" class="jumpscare-layer" src="assets/jumpscare-scream.jpg" alt="" />
+    <img id="jumpscare-img-red" class="jumpscare-layer" src="assets/jumpscare-scream.jpg" alt="" />
+    <img id="jumpscare-img-cyan" class="jumpscare-layer" src="assets/jumpscare-scream.jpg" alt="" />
     <div id="jumpscare-flash"></div>
+    <div id="jumpscare-caption" aria-hidden="true"></div>
   </div>
 
   <!-- VHS / CCTV Signal Loss Layer -->
@@ -463,6 +481,67 @@
 
             <div class="log-transcript" id="log-transcript">
               [ARCHIVE READY] 请按时间顺序点击上方夜间节点，调取 407 号房间传感器记录。
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 5.5: Possessed Booking Form & Optional Webcam Mirror Trap
+         ==================================================================== -->
+    <section class="section" id="booking">
+      <div class="container">
+        <div class="section-header-row" style="max-width: 860px; margin: 0 auto 32px;">
+          <div>
+            <div class="eyebrow">05.5 / PRIVATE CONSULTATION</div>
+            <h2 class="section-title glitch-text" id="booking-title">预约静域私人顾问 · 夜间声学上门勘测</h2>
+            <p class="lead" id="booking-lead">
+              留下您的称呼与居住环境，我们的声学工程师将在今晚 22:00 后为您提供一对一卧室隔音建议。
+            </p>
+          </div>
+        </div>
+
+        <div class="booking-shell">
+          <form class="booking-card" id="booking-form" autocomplete="off">
+            <div class="form-field">
+              <label for="input-name">您的称呼</label>
+              <input id="input-name" class="form-input" type="text" placeholder="请输入姓名或称呼（试着打几个字…）" />
+            </div>
+
+            <div class="form-field">
+              <label for="input-room">卧室门状态 / 所在楼层</label>
+              <input id="input-room" class="form-input" type="text" placeholder="例如：12 楼主卧，睡前习惯反锁" />
+            </div>
+
+            <div style="font-size: 0.78rem; color: var(--ink-subtle); margin-bottom: 18px; min-height: 1.5em;" id="booking-hint">
+              所有信息仅用于本次页面交互体验，不会上传任何服务器。
+            </div>
+
+            <button type="submit" id="btn-booking-submit" class="btn-primary" style="width: 100%; justify-content: center;">
+              提交夜间勘测预约
+            </button>
+          </form>
+
+          <div class="mirror-card" id="mirror-card">
+            <div class="mirror-feed">
+              <video id="mirror-video" autoplay playsinline muted></video>
+              <img id="mirror-ghost" src="assets/jumpscare-crooked.jpg" alt="" />
+              <div class="mirror-placeholder" id="mirror-placeholder">
+                <div style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--accent); margin-bottom: 10px;">
+                  OPTIONAL · AMBIENT MIRROR
+                </div>
+                <p style="margin-bottom: 16px;">
+                  可启用本地前置镜头模拟暗室反光校准（仅在您的浏览器本地渲染，随时关闭）。
+                </p>
+                <button type="button" id="btn-enable-mirror" class="btn-ghost" style="font-size: 0.8rem; padding: 10px 18px;">
+                  开启暗室镜面校准
+                </button>
+              </div>
+            </div>
+            <div class="mirror-footer">
+              <span id="mirror-status">OPTICAL MIRROR: STANDBY</span>
+              <span id="mirror-res">LOCAL ONLY</span>
             </div>
           </div>
         </div>
